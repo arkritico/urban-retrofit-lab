@@ -37,7 +37,7 @@ export default function Home() {
           <div className="hidden md:flex items-center gap-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-success" />
-              Dados FipeZAP Fev/2026
+              Dados QuintoAndar Mar/2026
             </span>
             <span className="border-l border-border pl-4">
               CUB/SP: R$ 2.131,81/m²
@@ -122,7 +122,7 @@ export default function Home() {
         <div className="container">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
             <p>
-              SP Retrofit Analytics — Dados de mercado baseados no Índice FipeZAP (Fev/2026), CUB/SP SINDUSCON-SP e pesquisas de mercado.
+              SP Retrofit Analytics — Dados de mercado baseados em 233 listagens reais do QuintoAndar (Mar/2026), CUB/SP SINDUSCON-SP e pesquisas de mercado.
             </p>
             <p>
               Valores são estimativas e não constituem recomendação de investimento.

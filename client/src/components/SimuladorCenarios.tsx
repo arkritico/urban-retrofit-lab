@@ -3,7 +3,7 @@
  * Compara resultados financeiros em diferentes condições de mercado
  */
 import { useState, useMemo } from 'react';
-import { bairrosData, tiposReforma, regimesTributarios, calcularViabilidade, simularCenarios } from '@/lib/marketData';
+import { bairrosData, tiposReforma, regimesTributarios, calcularViabilidade, simularCenarios, fonteDados } from '@/lib/marketData';
 import { formatCurrency, formatPercent, formatM2Price } from '@/lib/format';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
@@ -111,7 +111,7 @@ export default function SimuladorCenarios() {
           Simulador de Cenários
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          Compare resultados financeiros em cenários otimista, realista e pessimista
+          Compare resultados financeiros em cenários otimista, realista e pessimista — Fonte: {fonteDados.nome}
         </p>
       </div>
 

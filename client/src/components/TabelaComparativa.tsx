@@ -3,7 +3,7 @@
  * Spread compra/venda, custo reforma, margem estimada
  */
 import { useState, useMemo } from 'react';
-import { bairrosData } from '@/lib/marketData';
+import { bairrosData, fonteDados } from '@/lib/marketData';
 import { formatM2Price, formatPercent, formatCurrency } from '@/lib/format';
 import { ArrowUpDown, ArrowUp, ArrowDown, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -53,7 +53,7 @@ export default function TabelaComparativa() {
             Tabela Comparativa de Bairros
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Ranking de potencial para retrofit — spread, custo de reforma e margem estimada
+            Ranking de potencial para retrofit — Fonte: {fonteDados.nome} ({fonteDados.referencia}) · {fonteDados.totalAmostras} imóveis
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-white border border-border px-3 py-2">
@@ -172,8 +172,8 @@ export default function TabelaComparativa() {
         <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">Metodologia</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted-foreground">
           <div>
-            <p><strong className="text-foreground">Preço de Compra:</strong> Valor médio de imóveis antigos (20+ anos) no bairro, abaixo do índice FipeZAP que inclui imóveis novos.</p>
-            <p className="mt-1"><strong className="text-foreground">Preço de Venda:</strong> Valor médio de venda pós-reforma baseado no FipeZAP para imóveis reformados/novos.</p>
+            <p><strong className="text-foreground">Preço de Compra:</strong> Mediana QuintoAndar com desconto de 15-25% (imóveis antigos 20+ anos, negociação agressiva).</p>
+            <p className="mt-1"><strong className="text-foreground">Preço de Venda:</strong> Mediana QuintoAndar com prêmio de 10-20% (pós-retrofit com projeto de arquitetura).</p>
           </div>
           <div>
             <p><strong className="text-foreground">Spread:</strong> Diferença percentual entre preço de venda e compra, antes dos custos de reforma e transação.</p>

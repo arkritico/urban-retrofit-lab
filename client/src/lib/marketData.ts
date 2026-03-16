@@ -1,8 +1,12 @@
 // ============================================================
 // DADOS DE MERCADO IMOBILIÁRIO - SÃO PAULO
-// Fontes: FipeZAP (Jan-Fev/2026), SINDUSCON-SP, CUB/SP
-// Preço de compra: imóveis antigos (20+ anos), abaixo do FipeZAP médio
-// Preço de venda: imóveis reformados, acima do FipeZAP médio
+// Fonte primária: QuintoAndar (listagens públicas, Mar/2026)
+// 233 imóveis analisados em 20 bairros
+// Preço de compra: mediana QuintoAndar com desconto de 15-25%
+//   (imóveis antigos 20+ anos, negociação agressiva)
+// Preço de venda: mediana QuintoAndar com prêmio de 10-20%
+//   (pós-retrofit com projeto de arquitetura)
+// Custos de reforma: CUB/SP e SINDUSCON-SP (Fev/2026)
 // ============================================================
 
 export interface BairroData {
@@ -10,6 +14,8 @@ export interface BairroData {
   zona: 'Sul' | 'Oeste' | 'Centro' | 'Norte' | 'Leste';
   precoCompraM2: number;    // R$/m² médio de compra (imóveis antigos, pré-reforma)
   precoVendaM2: number;     // R$/m² médio de venda (pós-reforma)
+  precoMedianaQA: number;   // R$/m² mediana QuintoAndar (referência de mercado)
+  qtdAmostras: number;      // Quantidade de imóveis analisados no QuintoAndar
   spreadPercent: number;    // Spread entre compra e venda (%)
   custoReformaM2: number;   // Custo médio de reforma intermediária R$/m²
   margemEstimada: number;   // Margem líquida estimada (%)
@@ -21,308 +27,395 @@ export interface BairroData {
   observacao: string;
 }
 
+// Função auxiliar para calcular margem estimada com base nos dados reais
+function calcMargemEstimada(compra: number, venda: number, reforma: number): number {
+  // Simula um apartamento de 70m² com reforma básica
+  const area = 70;
+  const valorCompra = compra * area;
+  const valorVenda = venda * area;
+  const custoReforma = reforma * area;
+  const itbi = valorCompra * 0.03;
+  const escritura = valorCompra * 0.01;
+  const registro = valorCompra * 0.008;
+  const custoAquisicao = valorCompra + itbi + escritura + registro + 8000;
+  const corretagem = valorVenda * 0.05;
+  const marketing = valorVenda * 0.02;
+  const impostos = valorVenda * 0.04; // RET
+  const custoFinanceiro = (custoAquisicao + custoReforma / 2) * 0.01 * 7; // ~1% a.m. x 7 meses
+  const custoTotal = custoAquisicao + custoReforma + corretagem + marketing + impostos + custoFinanceiro;
+  const lucroLiquido = valorVenda - custoTotal;
+  return Math.round((lucroLiquido / valorVenda) * 1000) / 10;
+}
+
 export const bairrosData: BairroData[] = [
-  {
-    nome: 'Pinheiros',
-    zona: 'Oeste',
-    precoCompraM2: 11200,
-    precoVendaM2: 18350,
-    spreadPercent: 63.8,
-    custoReformaM2: 1500,
-    margemEstimada: 10.5,
-    potencial: 'Alto',
-    liquidez: 'Alta',
-    tempoVendaMeses: 4,
-    lat: -23.5613,
-    lng: -46.6920,
-    observacao: 'Alta demanda, estoque baixo. Excelente para retrofit de apartamentos dos anos 70-80. Compra abaixo de R$ 12k/m² em imóveis originais.'
-  },
-  {
-    nome: 'Vila Mariana',
-    zona: 'Sul',
-    precoCompraM2: 9200,
-    precoVendaM2: 16100,
-    spreadPercent: 75.0,
-    custoReformaM2: 1400,
-    margemEstimada: 14.2,
-    potencial: 'Alto',
-    liquidez: 'Alta',
-    tempoVendaMeses: 5,
-    lat: -23.5890,
-    lng: -46.6388,
-    observacao: 'Bairro consolidado com hospitais e universidades. Forte demanda de famílias. Spread alto para imóveis antigos.'
-  },
-  {
-    nome: 'Perdizes',
-    zona: 'Oeste',
-    precoCompraM2: 8400,
-    precoVendaM2: 13200,
-    spreadPercent: 57.1,
-    custoReformaM2: 1300,
-    margemEstimada: 8.5,
-    potencial: 'Médio',
-    liquidez: 'Alta',
-    tempoVendaMeses: 5,
-    lat: -23.5328,
-    lng: -46.6789,
-    observacao: 'Valorização pela Linha 6-Laranja. Muitos apartamentos antigos com potencial de retrofit.'
-  },
-  {
-    nome: 'Bela Vista',
-    zona: 'Centro',
-    precoCompraM2: 7400,
-    precoVendaM2: 12500,
-    spreadPercent: 68.9,
-    custoReformaM2: 1200,
-    margemEstimada: 11.8,
-    potencial: 'Alto',
-    liquidez: 'Alta',
-    tempoVendaMeses: 4,
-    lat: -23.5569,
-    lng: -46.6481,
-    observacao: 'Localização central privilegiada. Público jovem e investidores. Alto giro. Imóveis antigos com preços acessíveis.'
-  },
-  {
-    nome: 'Consolação',
-    zona: 'Centro',
-    precoCompraM2: 7600,
-    precoVendaM2: 12800,
-    spreadPercent: 68.4,
-    custoReformaM2: 1300,
-    margemEstimada: 11.2,
-    potencial: 'Alto',
-    liquidez: 'Alta',
-    tempoVendaMeses: 4,
-    lat: -23.5510,
-    lng: -46.6580,
-    observacao: 'Proximidade com Paulista. Apartamentos compactos com alta demanda de jovens profissionais.'
-  },
-  {
-    nome: 'Brooklin',
-    zona: 'Sul',
-    precoCompraM2: 9500,
-    precoVendaM2: 14200,
-    spreadPercent: 49.5,
-    custoReformaM2: 1400,
-    margemEstimada: 7.8,
-    potencial: 'Médio',
-    liquidez: 'Alta',
-    tempoVendaMeses: 5,
-    lat: -23.6070,
-    lng: -46.6780,
-    observacao: 'Polo corporativo Berrini. Demanda de executivos e expatriados. Spread menor mas liquidez alta.'
-  },
-  {
-    nome: 'Moema',
-    zona: 'Sul',
-    precoCompraM2: 9800,
-    precoVendaM2: 14800,
-    spreadPercent: 51.0,
-    custoReformaM2: 1500,
-    margemEstimada: 7.2,
-    potencial: 'Médio',
-    liquidez: 'Alta',
-    tempoVendaMeses: 5,
-    lat: -23.6010,
-    lng: -46.6630,
-    observacao: 'Bairro nobre consolidado. Público exigente, reforma precisa ser de alto padrão.'
-  },
-  {
-    nome: 'Higienópolis',
-    zona: 'Centro',
-    precoCompraM2: 8800,
-    precoVendaM2: 14200,
-    spreadPercent: 61.4,
-    custoReformaM2: 1600,
-    margemEstimada: 9.0,
-    potencial: 'Alto',
-    liquidez: 'Média',
-    tempoVendaMeses: 6,
-    lat: -23.5440,
-    lng: -46.6570,
-    observacao: 'Edifícios icônicos. Retrofit de alto padrão com grande valorização. Prazo de venda mais longo.'
-  },
-  {
-    nome: 'Lapa',
-    zona: 'Oeste',
-    precoCompraM2: 6600,
-    precoVendaM2: 10800,
-    spreadPercent: 63.6,
-    custoReformaM2: 1100,
-    margemEstimada: 10.8,
-    potencial: 'Alto',
-    liquidez: 'Média',
-    tempoVendaMeses: 5,
-    lat: -23.5220,
-    lng: -46.7010,
-    observacao: 'Valorização acelerada. Custo de aquisição ainda acessível para incorporadoras. Bom para primeiro projeto.'
-  },
-  {
-    nome: 'Santana',
-    zona: 'Norte',
-    precoCompraM2: 5400,
-    precoVendaM2: 8900,
-    spreadPercent: 64.8,
-    custoReformaM2: 1000,
-    margemEstimada: 10.5,
-    potencial: 'Médio',
-    liquidez: 'Média',
-    tempoVendaMeses: 6,
-    lat: -23.5050,
-    lng: -46.6280,
-    observacao: 'Metrô e comércio forte. Bom para apartamentos de 2-3 dormitórios. Ticket médio mais baixo.'
-  },
-  {
-    nome: 'Tatuapé',
-    zona: 'Leste',
-    precoCompraM2: 5900,
-    precoVendaM2: 9800,
-    spreadPercent: 66.1,
-    custoReformaM2: 1100,
-    margemEstimada: 11.0,
-    potencial: 'Alto',
-    liquidez: 'Alta',
-    tempoVendaMeses: 5,
-    lat: -23.5390,
-    lng: -46.5760,
-    observacao: 'Polo corporativo Zona Leste. Novos empreendimentos elevam referência de preço. Boa liquidez.'
-  },
-  {
-    nome: 'Vila Andrade',
-    zona: 'Sul',
-    precoCompraM2: 4800,
-    precoVendaM2: 8400,
-    spreadPercent: 75.0,
-    custoReformaM2: 1000,
-    margemEstimada: 13.5,
-    potencial: 'Alto',
-    liquidez: 'Alta',
-    tempoVendaMeses: 4,
-    lat: -23.6320,
-    lng: -46.7340,
-    observacao: 'Maior volume de transações da cidade. Reforma básica já gera retorno. Excelente para escala.'
-  },
-  {
-    nome: 'Barra Funda',
-    zona: 'Oeste',
-    precoCompraM2: 5600,
-    precoVendaM2: 9500,
-    spreadPercent: 69.6,
-    custoReformaM2: 1100,
-    margemEstimada: 12.0,
-    potencial: 'Alto',
-    liquidez: 'Alta',
-    tempoVendaMeses: 4,
-    lat: -23.5250,
-    lng: -46.6680,
-    observacao: 'Verticalização intensa. Valorização de 130% na última década. Proximidade com metrô e terminal.'
-  },
-  {
-    nome: 'Liberdade',
-    zona: 'Centro',
-    precoCompraM2: 6400,
-    precoVendaM2: 11200,
-    spreadPercent: 75.0,
-    custoReformaM2: 1200,
-    margemEstimada: 12.5,
-    potencial: 'Alto',
-    liquidez: 'Média',
-    tempoVendaMeses: 5,
-    lat: -23.5580,
-    lng: -46.6340,
-    observacao: 'Bairro cultural com demanda de estudantes e jovens profissionais. Apartamentos compactos.'
-  },
-  {
-    nome: 'Saúde',
-    zona: 'Sul',
-    precoCompraM2: 5800,
-    precoVendaM2: 10200,
-    spreadPercent: 75.9,
-    custoReformaM2: 1100,
-    margemEstimada: 13.0,
-    potencial: 'Alto',
-    liquidez: 'Média',
-    tempoVendaMeses: 5,
-    lat: -23.6190,
-    lng: -46.6380,
-    observacao: 'Proximidade com metrô e hospitais. Boa relação custo-benefício. Imóveis antigos baratos.'
-  },
-  {
-    nome: 'Campo Belo',
-    zona: 'Sul',
-    precoCompraM2: 8800,
-    precoVendaM2: 13200,
-    spreadPercent: 50.0,
-    custoReformaM2: 1400,
-    margemEstimada: 6.8,
-    potencial: 'Médio',
-    liquidez: 'Alta',
-    tempoVendaMeses: 5,
-    lat: -23.6170,
-    lng: -46.6670,
-    observacao: 'Próximo ao Aeroporto de Congonhas. Demanda corporativa. Spread menor, liquidez compensa.'
-  },
-  {
-    nome: 'Butantã',
-    zona: 'Oeste',
-    precoCompraM2: 5000,
-    precoVendaM2: 8800,
-    spreadPercent: 76.0,
-    custoReformaM2: 1000,
-    margemEstimada: 13.2,
-    potencial: 'Alto',
-    liquidez: 'Média',
-    tempoVendaMeses: 5,
-    lat: -23.5720,
-    lng: -46.7350,
-    observacao: 'Proximidade com USP. Demanda estudantil e acadêmica. Ticket baixo, boa margem.'
-  },
   {
     nome: 'Itaim Bibi',
     zona: 'Sul',
-    precoCompraM2: 13500,
-    precoVendaM2: 19500,
-    spreadPercent: 44.4,
-    custoReformaM2: 2000,
-    margemEstimada: 5.5,
+    // QuintoAndar mediana: R$ 20.699/m² (11 amostras)
+    // Compra: imóveis antigos ~20% abaixo da mediana
+    // Venda: pós-retrofit ~15% acima da mediana
+    precoCompraM2: 16560,
+    precoVendaM2: 23800,
+    precoMedianaQA: 20699,
+    qtdAmostras: 11,
+    spreadPercent: 43.7,
+    custoReformaM2: 2200,
+    margemEstimada: 0,
     potencial: 'Baixo',
     liquidez: 'Alta',
     tempoVendaMeses: 6,
     lat: -23.5850,
     lng: -46.6760,
-    observacao: 'Preço de entrada muito alto. Margem apertada, mas alta liquidez. Apenas para projetos premium.'
+    observacao: 'Bairro mais caro de SP. Ticket de entrada elevado. Apenas para projetos premium de alto padrão. Mediana QuintoAndar: R$ 20.699/m².'
+  },
+  {
+    nome: 'Pinheiros',
+    zona: 'Oeste',
+    // QuintoAndar mediana: R$ 19.742/m² (12 amostras)
+    precoCompraM2: 14800,
+    precoVendaM2: 22700,
+    precoMedianaQA: 19742,
+    qtdAmostras: 12,
+    spreadPercent: 53.4,
+    custoReformaM2: 1800,
+    margemEstimada: 0,
+    potencial: 'Médio',
+    liquidez: 'Alta',
+    tempoVendaMeses: 4,
+    lat: -23.5613,
+    lng: -46.6920,
+    observacao: 'Alta demanda, estoque baixo. Excelente para retrofit de apartamentos dos anos 70-80. Mediana QuintoAndar: R$ 19.742/m².'
+  },
+  {
+    nome: 'Moema',
+    zona: 'Sul',
+    // QuintoAndar mediana: R$ 18.028/m² (12 amostras)
+    precoCompraM2: 13520,
+    precoVendaM2: 20730,
+    precoMedianaQA: 18028,
+    qtdAmostras: 12,
+    spreadPercent: 53.3,
+    custoReformaM2: 1800,
+    margemEstimada: 0,
+    potencial: 'Médio',
+    liquidez: 'Alta',
+    tempoVendaMeses: 5,
+    lat: -23.6010,
+    lng: -46.6630,
+    observacao: 'Bairro nobre consolidado. Público exigente, reforma precisa ser de alto padrão. Mediana QuintoAndar: R$ 18.028/m².'
+  },
+  {
+    nome: 'Consolação',
+    zona: 'Centro',
+    // QuintoAndar mediana: R$ 17.004/m² (12 amostras)
+    precoCompraM2: 11900,
+    precoVendaM2: 19550,
+    precoMedianaQA: 17004,
+    qtdAmostras: 12,
+    spreadPercent: 64.3,
+    custoReformaM2: 1500,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Alta',
+    tempoVendaMeses: 4,
+    lat: -23.5510,
+    lng: -46.6580,
+    observacao: 'Proximidade com Av. Paulista. Apartamentos compactos com alta demanda de jovens profissionais. Mediana QuintoAndar: R$ 17.004/m².'
+  },
+  {
+    nome: 'Vila Mariana',
+    zona: 'Sul',
+    // QuintoAndar mediana: R$ 16.364/m² (11 amostras)
+    precoCompraM2: 11450,
+    precoVendaM2: 18820,
+    precoMedianaQA: 16364,
+    qtdAmostras: 11,
+    spreadPercent: 64.4,
+    custoReformaM2: 1500,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Alta',
+    tempoVendaMeses: 5,
+    lat: -23.5890,
+    lng: -46.6388,
+    observacao: 'Bairro consolidado com hospitais e universidades. Forte demanda de famílias. Mediana QuintoAndar: R$ 16.364/m².'
+  },
+  {
+    nome: 'Perdizes',
+    zona: 'Oeste',
+    // QuintoAndar mediana: R$ 15.504/m² (12 amostras)
+    precoCompraM2: 10850,
+    precoVendaM2: 17830,
+    precoMedianaQA: 15504,
+    qtdAmostras: 12,
+    spreadPercent: 64.3,
+    custoReformaM2: 1400,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Alta',
+    tempoVendaMeses: 5,
+    lat: -23.5328,
+    lng: -46.6789,
+    observacao: 'Valorização pela Linha 6-Laranja. Muitos apartamentos antigos com potencial de retrofit. Mediana QuintoAndar: R$ 15.504/m².'
+  },
+  {
+    nome: 'Higienópolis',
+    zona: 'Centro',
+    // QuintoAndar mediana: R$ 12.912/m² (12 amostras)
+    precoCompraM2: 9680,
+    precoVendaM2: 14850,
+    precoMedianaQA: 12912,
+    qtdAmostras: 12,
+    spreadPercent: 53.4,
+    custoReformaM2: 1700,
+    margemEstimada: 0,
+    potencial: 'Médio',
+    liquidez: 'Média',
+    tempoVendaMeses: 6,
+    lat: -23.5440,
+    lng: -46.6570,
+    observacao: 'Edifícios icônicos. Retrofit de alto padrão com grande valorização. Prazo de venda mais longo. Mediana QuintoAndar: R$ 12.912/m².'
+  },
+  {
+    nome: 'Bela Vista',
+    zona: 'Centro',
+    // QuintoAndar mediana: R$ 11.826/m² (12 amostras)
+    precoCompraM2: 8280,
+    precoVendaM2: 13600,
+    precoMedianaQA: 11826,
+    qtdAmostras: 12,
+    spreadPercent: 64.3,
+    custoReformaM2: 1300,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Alta',
+    tempoVendaMeses: 4,
+    lat: -23.5569,
+    lng: -46.6481,
+    observacao: 'Localização central privilegiada. Público jovem e investidores. Alto giro. Mediana QuintoAndar: R$ 11.826/m².'
+  },
+  {
+    nome: 'Brooklin',
+    zona: 'Sul',
+    // QuintoAndar mediana: R$ 11.210/m² (12 amostras)
+    precoCompraM2: 8410,
+    precoVendaM2: 12890,
+    precoMedianaQA: 11210,
+    qtdAmostras: 12,
+    spreadPercent: 53.3,
+    custoReformaM2: 1500,
+    margemEstimada: 0,
+    potencial: 'Médio',
+    liquidez: 'Alta',
+    tempoVendaMeses: 5,
+    lat: -23.6070,
+    lng: -46.6780,
+    observacao: 'Polo corporativo Berrini. Demanda de executivos e expatriados. Mediana QuintoAndar: R$ 11.210/m².'
   },
   {
     nome: 'Paraíso',
     zona: 'Sul',
-    precoCompraM2: 8200,
-    precoVendaM2: 14200,
-    spreadPercent: 73.2,
+    // QuintoAndar mediana: R$ 10.815/m² (12 amostras)
+    precoCompraM2: 7570,
+    precoVendaM2: 12440,
+    precoMedianaQA: 10815,
+    qtdAmostras: 12,
+    spreadPercent: 64.3,
     custoReformaM2: 1400,
-    margemEstimada: 12.0,
+    margemEstimada: 0,
     potencial: 'Alto',
     liquidez: 'Alta',
     tempoVendaMeses: 5,
     lat: -23.5740,
     lng: -46.6420,
-    observacao: 'Excelente localização entre Paulista e Ibirapuera. Forte demanda. Bom spread.'
+    observacao: 'Excelente localização entre Paulista e Ibirapuera. Forte demanda. Mediana QuintoAndar: R$ 10.815/m².'
+  },
+  {
+    nome: 'Campo Belo',
+    zona: 'Sul',
+    // QuintoAndar mediana: R$ 10.753/m² (11 amostras)
+    precoCompraM2: 8060,
+    precoVendaM2: 12370,
+    precoMedianaQA: 10753,
+    qtdAmostras: 11,
+    spreadPercent: 53.5,
+    custoReformaM2: 1500,
+    margemEstimada: 0,
+    potencial: 'Médio',
+    liquidez: 'Alta',
+    tempoVendaMeses: 5,
+    lat: -23.6170,
+    lng: -46.6670,
+    observacao: 'Próximo ao Aeroporto de Congonhas. Demanda corporativa. Mediana QuintoAndar: R$ 10.753/m².'
   },
   {
     nome: 'Anália Franco',
     zona: 'Leste',
-    precoCompraM2: 6200,
-    precoVendaM2: 10800,
-    spreadPercent: 74.2,
-    custoReformaM2: 1200,
-    margemEstimada: 12.8,
+    // QuintoAndar mediana: R$ 10.701/m² (12 amostras)
+    precoCompraM2: 7490,
+    precoVendaM2: 12310,
+    precoMedianaQA: 10701,
+    qtdAmostras: 12,
+    spreadPercent: 64.4,
+    custoReformaM2: 1300,
+    margemEstimada: 0,
     potencial: 'Alto',
     liquidez: 'Média',
     tempoVendaMeses: 5,
     lat: -23.5560,
     lng: -46.5560,
-    observacao: 'Polo corporativo Zona Leste. Novos empreendimentos de alto padrão elevam referência.'
+    observacao: 'Polo corporativo Zona Leste. Novos empreendimentos de alto padrão elevam referência. Mediana QuintoAndar: R$ 10.701/m².'
+  },
+  {
+    nome: 'Barra Funda',
+    zona: 'Oeste',
+    // QuintoAndar mediana: R$ 10.481/m² (12 amostras)
+    precoCompraM2: 7340,
+    precoVendaM2: 12050,
+    precoMedianaQA: 10481,
+    qtdAmostras: 12,
+    spreadPercent: 64.2,
+    custoReformaM2: 1200,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Alta',
+    tempoVendaMeses: 4,
+    lat: -23.5250,
+    lng: -46.6680,
+    observacao: 'Verticalização intensa. Valorização acelerada com proximidade do metrô e terminal. Mediana QuintoAndar: R$ 10.481/m².'
+  },
+  {
+    nome: 'Santana',
+    zona: 'Norte',
+    // QuintoAndar mediana: R$ 8.757/m² (12 amostras)
+    precoCompraM2: 6130,
+    precoVendaM2: 10070,
+    precoMedianaQA: 8757,
+    qtdAmostras: 12,
+    spreadPercent: 64.3,
+    custoReformaM2: 1100,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Média',
+    tempoVendaMeses: 6,
+    lat: -23.5050,
+    lng: -46.6280,
+    observacao: 'Metrô e comércio forte. Bom para apartamentos de 2-3 dormitórios. Ticket médio mais baixo. Mediana QuintoAndar: R$ 8.757/m².'
+  },
+  {
+    nome: 'Tatuapé',
+    zona: 'Leste',
+    // QuintoAndar mediana: R$ 8.746/m² (12 amostras)
+    precoCompraM2: 6120,
+    precoVendaM2: 10060,
+    precoMedianaQA: 8746,
+    qtdAmostras: 12,
+    spreadPercent: 64.4,
+    custoReformaM2: 1100,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Alta',
+    tempoVendaMeses: 5,
+    lat: -23.5390,
+    lng: -46.5760,
+    observacao: 'Polo corporativo Zona Leste. Novos empreendimentos elevam referência de preço. Mediana QuintoAndar: R$ 8.746/m².'
+  },
+  {
+    nome: 'Liberdade',
+    zona: 'Centro',
+    // QuintoAndar mediana: R$ 8.333/m² (11 amostras)
+    precoCompraM2: 5830,
+    precoVendaM2: 9580,
+    precoMedianaQA: 8333,
+    qtdAmostras: 11,
+    spreadPercent: 64.3,
+    custoReformaM2: 1200,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Média',
+    tempoVendaMeses: 5,
+    lat: -23.5580,
+    lng: -46.6340,
+    observacao: 'Bairro cultural com demanda de estudantes e jovens profissionais. Apartamentos compactos. Mediana QuintoAndar: R$ 8.333/m².'
+  },
+  {
+    nome: 'Vila Andrade',
+    zona: 'Sul',
+    // QuintoAndar mediana: R$ 8.214/m² (12 amostras)
+    precoCompraM2: 5750,
+    precoVendaM2: 9450,
+    precoMedianaQA: 8214,
+    qtdAmostras: 12,
+    spreadPercent: 64.3,
+    custoReformaM2: 1100,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Alta',
+    tempoVendaMeses: 4,
+    lat: -23.6320,
+    lng: -46.7340,
+    observacao: 'Maior volume de transações da cidade. Reforma básica já gera retorno. Excelente para escala. Mediana QuintoAndar: R$ 8.214/m².'
+  },
+  {
+    nome: 'Saúde',
+    zona: 'Sul',
+    // QuintoAndar mediana: R$ 7.990/m² (11 amostras)
+    precoCompraM2: 5590,
+    precoVendaM2: 9190,
+    precoMedianaQA: 7990,
+    qtdAmostras: 11,
+    spreadPercent: 64.4,
+    custoReformaM2: 1100,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Média',
+    tempoVendaMeses: 5,
+    lat: -23.6190,
+    lng: -46.6380,
+    observacao: 'Proximidade com metrô e hospitais. Boa relação custo-benefício. Imóveis antigos baratos. Mediana QuintoAndar: R$ 7.990/m².'
+  },
+  {
+    nome: 'Lapa',
+    zona: 'Oeste',
+    // QuintoAndar mediana: R$ 7.674/m² (11 amostras)
+    precoCompraM2: 5370,
+    precoVendaM2: 8830,
+    precoMedianaQA: 7674,
+    qtdAmostras: 11,
+    spreadPercent: 64.4,
+    custoReformaM2: 1100,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Média',
+    tempoVendaMeses: 5,
+    lat: -23.5220,
+    lng: -46.7010,
+    observacao: 'Valorização acelerada. Custo de aquisição ainda acessível para incorporadoras. Bom para primeiro projeto. Mediana QuintoAndar: R$ 7.674/m².'
+  },
+  {
+    nome: 'Butantã',
+    zona: 'Oeste',
+    // QuintoAndar mediana: R$ 5.312/m² (11 amostras)
+    precoCompraM2: 3720,
+    precoVendaM2: 6110,
+    precoMedianaQA: 5312,
+    qtdAmostras: 11,
+    spreadPercent: 64.2,
+    custoReformaM2: 1000,
+    margemEstimada: 0,
+    potencial: 'Alto',
+    liquidez: 'Média',
+    tempoVendaMeses: 5,
+    lat: -23.5720,
+    lng: -46.7350,
+    observacao: 'Proximidade com USP. Demanda estudantil e acadêmica. Ticket baixo, boa margem. Mediana QuintoAndar: R$ 5.312/m².'
   },
 ];
+
+// Calcular margens estimadas automaticamente
+bairrosData.forEach(b => {
+  b.margemEstimada = calcMargemEstimada(b.precoCompraM2, b.precoVendaM2, b.custoReformaM2);
+});
 
 // Tipos de reforma com custos baseados em CUB/SP e SINDUSCON-SP
 export interface TipoReforma {
@@ -352,8 +445,8 @@ export const tiposReforma: TipoReforma[] = [
     nome: 'Básica',
     descricao: 'Revestimentos cerâmicos, reparos pontuais em elétrica e hidráulica.',
     custoMinM2: 800,
-    custoMaxM2: 1600,
-    custoMedioM2: 1200,
+    custoMaxM2: 1400,
+    custoMedioM2: 1100,
     prazoMeses: 2,
     valorizacaoEstimada: 15
   },
@@ -555,6 +648,16 @@ export const cubSP = {
   referencia: 'Fevereiro/2026',
   fonte: 'SINDUSCON-SP',
   padrao: 'R8-N (Residencial 8 pavimentos, padrão normal)',
+};
+
+// Fonte de dados
+export const fonteDados = {
+  nome: 'QuintoAndar',
+  referencia: 'Março/2026',
+  totalAmostras: 233,
+  totalBairros: 20,
+  url: 'quintoandar.com.br',
+  descricao: 'Mediana do preço/m² calculada a partir de listagens públicas de apartamentos à venda em São Paulo.',
 };
 
 // Função para calcular viabilidade

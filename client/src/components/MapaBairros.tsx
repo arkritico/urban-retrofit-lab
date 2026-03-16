@@ -3,7 +3,7 @@
  * Design: Architectural Blueprint — cards com bordas finas, cantos retos
  */
 import { useState, useMemo } from 'react';
-import { bairrosData, type BairroData } from '@/lib/marketData';
+import { bairrosData, fonteDados, type BairroData } from '@/lib/marketData';
 import { formatCurrency, formatM2Price, formatPercent } from '@/lib/format';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MapPin, TrendingUp, Clock, ArrowUpRight, ArrowDownRight } from 'lucide-react';
@@ -60,7 +60,7 @@ export default function MapaBairros() {
             Mapa de Preços por Bairro
           </h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Preço médio de compra e venda de apartamentos por m² — Fonte: FipeZAP Fev/2026
+            Preço médio de compra e venda por m² — Fonte: {fonteDados.nome} ({fonteDados.referencia}) · {fonteDados.totalAmostras} imóveis analisados
           </p>
         </div>
         <div className="flex gap-3 flex-wrap">
@@ -170,7 +170,7 @@ export default function MapaBairros() {
                   <MapPin className="w-3.5 h-3.5 text-primary" />
                   <h4 className="font-semibold text-sm">{bairro.nome}</h4>
                 </div>
-                <p className="text-xs text-muted-foreground mt-0.5">Zona {bairro.zona}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Zona {bairro.zona} · {bairro.qtdAmostras} amostras</p>
               </div>
               <span className={`text-xs px-2 py-0.5 font-medium ${
                 bairro.potencial === 'Alto'
@@ -220,7 +220,11 @@ export default function MapaBairros() {
             {selectedBairro?.nome === bairro.nome && (
               <div className="mt-3 pt-3 border-t border-border">
                 <p className="text-xs text-muted-foreground leading-relaxed">{bairro.observacao}</p>
-                <div className="grid grid-cols-2 gap-2 mt-2">
+                <div className="grid grid-cols-3 gap-2 mt-2">
+                  <div className="text-xs">
+                    <span className="text-muted-foreground">Mediana QA: </span>
+                    <span className="font-medium">{formatM2Price(bairro.precoMedianaQA)}</span>
+                  </div>
                   <div className="text-xs">
                     <span className="text-muted-foreground">Reforma média: </span>
                     <span className="font-medium">{formatM2Price(bairro.custoReformaM2)}</span>

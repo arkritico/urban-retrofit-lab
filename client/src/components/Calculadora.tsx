@@ -4,7 +4,7 @@
  * Custos: aquisição (ITBI, escritura), reforma, comercialização, financeiro, impostos
  */
 import { useState, useMemo } from 'react';
-import { bairrosData, tiposReforma, regimesTributarios, calcularViabilidade, custosTransacao, type CalculoViabilidade } from '@/lib/marketData';
+import { bairrosData, tiposReforma, regimesTributarios, calcularViabilidade, custosTransacao, fonteDados, type CalculoViabilidade } from '@/lib/marketData';
 import { formatCurrency, formatPercent, formatM2Price } from '@/lib/format';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
@@ -54,7 +54,7 @@ export default function Calculadora() {
           Calculadora de Viabilidade
         </h3>
         <p className="text-sm text-muted-foreground mt-1">
-          Análise completa de viabilidade para operações de retrofit — custos de aquisição, obra, comercialização e tributação
+          Análise completa de viabilidade — Dados: {fonteDados.nome} ({fonteDados.referencia}) · Custos: CUB/SP SINDUSCON
         </p>
       </div>
 

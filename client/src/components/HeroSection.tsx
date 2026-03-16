@@ -2,7 +2,7 @@
  * Hero Section — Architectural Blueprint style
  * Imagem hero do skyline de São Paulo com overlay e KPIs
  */
-import { bairrosData, cubSP } from '@/lib/marketData';
+import { bairrosData, cubSP, fonteDados } from '@/lib/marketData';
 import { formatCurrency } from '@/lib/format';
 
 export default function HeroSection() {
@@ -33,8 +33,8 @@ export default function HeroSection() {
           </h2>
           <p className="text-sm md:text-base text-white/70 leading-relaxed max-w-lg mb-8">
             Dashboard completo para incorporadoras analisarem oportunidades de compra,
-            reforma e revenda de apartamentos na capital paulista. Dados atualizados
-            do FipeZAP e CUB/SP SINDUSCON.
+            reforma e revenda de apartamentos na capital paulista. Dados reais de
+            {' '}{fonteDados.totalAmostras} listagens do {fonteDados.nome} ({fonteDados.referencia}) e CUB/SP SINDUSCON.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export default function HeroSection() {
             <p className="text-2xl md:text-3xl text-white font-light" style={{ fontFamily: 'var(--font-serif)' }}>
               {formatCurrency(avgPrice)}
             </p>
-            <p className="text-xs text-white/40 mt-1">por m² — média 20 bairros</p>
+            <p className="text-xs text-white/40 mt-1">por m² — {fonteDados.totalBairros} bairros ({fonteDados.nome})</p>
           </div>
           <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
             <p className="text-xs text-white/50 uppercase tracking-wider mb-1">Spread Médio</p>
